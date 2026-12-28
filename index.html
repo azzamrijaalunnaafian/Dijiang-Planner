@@ -355,14 +355,8 @@ footer a{font-weight:600;color:var(--accent);text-underline-offset:2px}
     font-size:clamp(8.5px,2.5vw,10px);font-weight:700;letter-spacing:-.01em;text-transform:none;color:var(--dim)}
   .rail-link .no,.rail-link.fac .no{font-size:clamp(8.5px,2.5vw,10px);font-weight:700;letter-spacing:-.01em;color:var(--dim)}
   .rail-link.active .lbl,.rail-link.active .no{color:var(--text);font-weight:900}
-  /* Satu label pendek per item: Hasil, Nexus, MFG A, MFG B, Growth, Reception, Roster */
-  .rail-link[data-section="hasil"] .no,
-  .rail-link[data-section="roster"] .no,
-  .rail-link[data-section="fasilitas-nexus"] .no,
-  .rail-link[data-section="fasilitas-growth"] .no,
-  .rail-link[data-section="fasilitas-reception"] .no,
-  .rail-link[data-section="fasilitas-mfgOp"] .lbl,
-  .rail-link[data-section="fasilitas-mfgWeapon"] .lbl{display:none}
+  /* Satu label pendek per item: Result, Mood, XP A, XP B, Grow, Clue, Roster */
+  .rail-link .no{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -379,13 +373,13 @@ footer a{font-weight:600;color:var(--accent);text-underline-offset:2px}
       <p class="rail-vertical" aria-hidden="true">Dijiang // Efficiency</p>
       <nav class="rail-nav" aria-label="Bagian halaman">
         <span class="rail-indicator" id="rail-indicator" aria-hidden="true"></span>
-        <a class="rail-link active" href="#hasil" data-section="hasil"><span class="no">01</span><span class="lbl">Hasil</span></a>
+        <a class="rail-link active" href="#hasil" data-section="hasil"><span class="no">01</span><span class="lbl"><span class="short">Result</span><span class="full">Hasil</span></span></a>
         <p class="rail-group" aria-hidden="true"><span class="short">Fas.</span><span class="full">Fasilitas</span></p>
-        <a class="rail-link fac" href="#fasilitas-nexus" data-section="fasilitas-nexus" aria-label="Control Nexus"><span class="no">CN</span><span class="lbl"><span class="short">Nexus</span><span class="full">Control Nexus</span></span></a>
-        <a class="rail-link fac" href="#fasilitas-mfgOp" data-section="fasilitas-mfgOp" aria-label="Manufacturing Cabin A"><span class="no">MFG A</span><span class="lbl"><span class="short">Cabin A</span><span class="full">Manufacturing Cabin A</span></span></a>
-        <a class="rail-link fac" href="#fasilitas-mfgWeapon" data-section="fasilitas-mfgWeapon" aria-label="Manufacturing Cabin B"><span class="no">MFG B</span><span class="lbl"><span class="short">Cabin B</span><span class="full">Manufacturing Cabin B</span></span></a>
-        <a class="rail-link fac" href="#fasilitas-growth" data-section="fasilitas-growth" aria-label="Growth Chamber"><span class="no">GC</span><span class="lbl"><span class="short">Growth</span><span class="full">Growth Chamber</span></span></a>
-        <a class="rail-link fac" href="#fasilitas-reception" data-section="fasilitas-reception" aria-label="Reception Room"><span class="no">RR</span><span class="lbl"><span class="short">Reception</span><span class="full">Reception Room</span></span></a>
+        <a class="rail-link fac" href="#fasilitas-nexus" data-section="fasilitas-nexus" aria-label="Control Nexus"><span class="no">CN</span><span class="lbl"><span class="short">Mood</span><span class="full">Control Nexus</span></span></a>
+        <a class="rail-link fac" href="#fasilitas-mfgOp" data-section="fasilitas-mfgOp" aria-label="Manufacturing Cabin A"><span class="no">MFG A</span><span class="lbl"><span class="short">XP A</span><span class="full">Manufacturing Cabin A</span></span></a>
+        <a class="rail-link fac" href="#fasilitas-mfgWeapon" data-section="fasilitas-mfgWeapon" aria-label="Manufacturing Cabin B"><span class="no">MFG B</span><span class="lbl"><span class="short">XP B</span><span class="full">Manufacturing Cabin B</span></span></a>
+        <a class="rail-link fac" href="#fasilitas-growth" data-section="fasilitas-growth" aria-label="Growth Chamber"><span class="no">GC</span><span class="lbl"><span class="short">Grow</span><span class="full">Growth Chamber</span></span></a>
+        <a class="rail-link fac" href="#fasilitas-reception" data-section="fasilitas-reception" aria-label="Reception Room"><span class="no">RR</span><span class="lbl"><span class="short">Clue</span><span class="full">Reception Room</span></span></a>
         <a class="rail-link" href="#roster" data-section="roster"><span class="no">02</span><span class="lbl">Roster</span></a>
       </nav>
       <div class="rail-bottom">
