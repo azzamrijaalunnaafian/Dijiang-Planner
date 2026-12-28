@@ -47,13 +47,21 @@ button,input[type="search"]{min-height:2.25rem}
 .rail-vertical{margin:18px 0 0;font-family:var(--font-mono);font-size:8px;font-weight:700;
   letter-spacing:.3em;text-transform:uppercase;color:var(--dim);writing-mode:vertical-rl}
 .rail-nav{position:relative;margin-top:20px;display:flex;width:100%;flex-direction:column}
-.rail-indicator{position:absolute;top:0;left:0;width:3px;height:56px;background:var(--accent);will-change:transform}
-.rail-link{display:flex;height:56px;width:100%;flex-direction:column;align-items:center;justify-content:center;
+.rail-indicator{position:absolute;top:0;left:0;width:3px;height:50px;background:var(--accent);will-change:transform}
+.rail-link{display:flex;height:50px;width:100%;flex-direction:column;align-items:center;justify-content:center;
   padding:0 4px;color:var(--text);text-decoration:none}
 .rail-link .no{font-family:var(--font-display);font-size:15px;line-height:1;font-weight:800}
 .rail-link .lbl{margin-top:4px;font-family:var(--font-mono);font-size:8px;letter-spacing:.08em;
   text-transform:uppercase;color:var(--dim);transition:color .3s}
-.rail-link.active .lbl{color:var(--text)}
+.rail-link:hover .lbl{color:var(--text)}
+.rail-link.active .lbl{color:var(--text);font-weight:700}
+.rail-link:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+.rail-nav .full{display:none}
+.rail-group{margin:8px 0 2px;font-family:var(--font-mono);font-size:7.5px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-align:center}
+.rail-link.fac{height:44px}
+.rail-link.fac .no{font-size:11px;letter-spacing:-.01em}
+.rail-link.fac .lbl{margin-top:3px;font-size:7.5px;letter-spacing:0;text-align:center}
 .rail-bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:10px}
 .rail-owned{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .rail-owned .owned-no{font-family:var(--font-mono);font-size:11px;font-weight:700}
@@ -114,7 +122,7 @@ h2{margin:4px 0 0;font-family:var(--font-display);font-size:30px;line-height:1;f
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
 .sec-head .halftone{display:none}
 .results{margin-top:20px;display:grid;gap:16px}
-.facility{border:1px solid var(--border);background:var(--surface);padding:14px}
+.facility{border:1px solid var(--border);background:var(--surface);padding:14px;scroll-margin-top:16px;outline:none}
 .fac-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
 .fac-top>div:first-child{flex:1;min-width:0}
 .fac-code{margin:0;font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
@@ -206,12 +214,19 @@ footer a{font-weight:600;color:var(--accent);text-underline-offset:2px}
 }
 @media (min-width:640px){
   .yellow-field{width:54px}
-  .rail{width:76px;padding:24px 0}
+  .rail{width:84px;padding:24px 0}
   .rail-logo{height:44px;width:44px;font-size:16px}
   .rail-vertical{margin-top:24px;font-size:10px;letter-spacing:.35em}
   .rail-nav{margin-top:32px}
+  .rail-link{height:56px}
   .rail-link .no{font-size:16px}
   .rail-link .lbl{font-size:9px;letter-spacing:.1em}
+  .rail-nav .short{display:none}
+  .rail-nav .full{display:inline}
+  .rail-group{margin:10px 0 4px;font-size:8px}
+  .rail-link.fac{height:58px}
+  .rail-link.fac .no{font-size:12px}
+  .rail-link.fac .lbl{font-size:8px;letter-spacing:.02em;line-height:1.35}
   .rail-bottom{gap:12px}
   .rail-owned{display:none}
   main{padding:0 104px 0 56px}
@@ -238,7 +253,7 @@ footer a{font-weight:600;color:var(--accent);text-underline-offset:2px}
   h2{font-size:48px}
   .sec-head .halftone{display:block;height:56px;width:144px;flex-shrink:0}
   .results{margin-top:48px;gap:32px}
-  .facility{padding:36px}
+  .facility{padding:36px;scroll-margin-top:24px}
   .fac-name{font-size:24px}
   .fac-desc{font-size:14px}
   .fac-total{width:auto;text-align:right}
@@ -291,7 +306,15 @@ footer a{font-weight:600;color:var(--accent);text-underline-offset:2px}
 }
 @media (min-width:1024px){
   .yellow-field{width:110px}
-  main{padding:0 176px 0 80px}
+  .rail{width:140px;align-items:stretch}
+  .rail-logo{margin-left:20px}
+  .rail-vertical{margin-left:24px}
+  .rail-link{align-items:flex-start;padding:0 14px 0 20px;text-align:left}
+  .rail-group{padding-left:20px;text-align:left}
+  .rail-link.fac{height:54px}
+  .rail-link.fac .lbl{font-size:9px;letter-spacing:.05em;text-align:left}
+  .rail-bottom{align-items:flex-start;padding-left:20px}
+  main{padding:0 144px 0 48px}
   .outline-text{font-size:190px}
   .results{grid-template-columns:repeat(2,1fr);gap:40px}
   .facility.wide{grid-column:span 2}
@@ -300,6 +323,20 @@ footer a{font-weight:600;color:var(--accent);text-underline-offset:2px}
 }
 @media (min-width:1280px){
   .roster-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-height:820px){
+  .rail-vertical{display:none}
+}
+@media (max-height:620px){
+  .rail{padding:10px 0}
+  .rail-logo{height:28px;width:28px}
+  .rail-nav{margin-top:10px}
+  .rail-link{height:42px}
+  .rail-link.fac{height:36px}
+  .rail-group{display:none}
+  .rail-bottom{gap:6px}
+  .rail-owned{display:none}
+  .rail .hex-wrap{height:28px;width:25px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -317,6 +354,12 @@ footer a{font-weight:600;color:var(--accent);text-underline-offset:2px}
       <nav class="rail-nav" aria-label="Bagian halaman">
         <span class="rail-indicator" id="rail-indicator" aria-hidden="true"></span>
         <a class="rail-link active" href="#hasil" data-section="hasil"><span class="no">01</span><span class="lbl">Hasil</span></a>
+        <p class="rail-group" aria-hidden="true"><span class="short">Fas.</span><span class="full">Fasilitas</span></p>
+        <a class="rail-link fac" href="#fasilitas-nexus" data-section="fasilitas-nexus" aria-label="Control Nexus"><span class="no">CN</span><span class="lbl"><span class="short">Nexus</span><span class="full">Control Nexus</span></span></a>
+        <a class="rail-link fac" href="#fasilitas-mfgOp" data-section="fasilitas-mfgOp" aria-label="Manufacturing Cabin A"><span class="no">MFG A</span><span class="lbl"><span class="short">Cabin A</span><span class="full">Manufacturing Cabin A</span></span></a>
+        <a class="rail-link fac" href="#fasilitas-mfgWeapon" data-section="fasilitas-mfgWeapon" aria-label="Manufacturing Cabin B"><span class="no">MFG B</span><span class="lbl"><span class="short">Cabin B</span><span class="full">Manufacturing Cabin B</span></span></a>
+        <a class="rail-link fac" href="#fasilitas-growth" data-section="fasilitas-growth" aria-label="Growth Chamber"><span class="no">GC</span><span class="lbl"><span class="short">Growth</span><span class="full">Growth Chamber</span></span></a>
+        <a class="rail-link fac" href="#fasilitas-reception" data-section="fasilitas-reception" aria-label="Reception Room"><span class="no">RR</span><span class="lbl"><span class="short">Recept.</span><span class="full">Reception Room</span></span></a>
         <a class="rail-link" href="#roster" data-section="roster"><span class="no">02</span><span class="lbl">Roster</span></a>
       </nav>
       <div class="rail-bottom">
@@ -642,6 +685,9 @@ function save() {
 var search = "";
 var rosterFilter = "all";
 var activeSection = "hasil";
+var navLock = null;    // {id, start, duration} selama animasi scroll dari klik rel
+var navSettled = null; // {id, scrollY} sesudah klik mendarat, sampai pengguna scroll lagi
+var updateRail = null; // diisi blok indikator di bawah; dipanggil ulang tiap render()
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
@@ -774,7 +820,8 @@ function render() {
     for (var i = result.placements.length; i < 3; i++) {
       placements += '<li class="empty-slot">Slot kosong — operator yang tersedia kurang dari 3 untuk fasilitas ini.</li>';
     }
-    return '<article class="facility clip-panel' + (result.meta.id === "nexus" ? " wide" : "") + '">' +
+    return '<article id="fasilitas-' + result.meta.id + '" tabindex="-1" class="facility clip-panel' +
+      (result.meta.id === "nexus" ? " wide" : "") + '">' +
       '<div class="fac-top"><div>' +
       '<p class="fac-code">Fasilitas ' + result.meta.code + "</p>" +
       '<h3 class="fac-name">' + esc(result.meta.name) + "</h3>" +
@@ -841,6 +888,10 @@ function render() {
         }).join("") + "</span></button></li>";
     }).join("") + "</ul>";
   }
+
+  // Kartu fasilitas dibuat ulang tiap render; jangkar indikator rel
+  // dihitung ulang dari DOM segar.
+  if (updateRail) updateRail();
 }
 
 function statHtml(label, value, danger) {
@@ -894,30 +945,53 @@ function findScroller(el) {
   return document.scrollingElement || document.documentElement;
 }
 var scrollAnim = 0;
-function animateScrollTo(target) {
+function scrollerInfo(target) {
   var scroller = findScroller(target);
   var isDocument = scroller === document.documentElement || scroller === document.body;
-  var offset = 64;
-  var startY = isDocument ? window.scrollY : scroller.scrollTop;
-  var targetY = isDocument
-    ? target.getBoundingClientRect().top + window.scrollY - offset
-    : scroller.scrollTop + target.getBoundingClientRect().top -
-      scroller.getBoundingClientRect().top - offset;
-  var maxY = isDocument
+  return { scroller: scroller, isDocument: isDocument,
+    scrollY: isDocument ? window.scrollY : scroller.scrollTop,
+    top: isDocument ? 0 : scroller.getBoundingClientRect().top };
+}
+function targetScrollY(target, info) {
+  var maxY = info.isDocument
     ? document.documentElement.scrollHeight - window.innerHeight
-    : scroller.scrollHeight - scroller.clientHeight;
-  var endY = Math.max(0, Math.min(targetY, maxY));
+    : info.scroller.scrollHeight - info.scroller.clientHeight;
+  var y = target.getBoundingClientRect().top - info.top + info.scrollY - 64;
+  return Math.max(0, Math.min(y, maxY));
+}
+// onDone(cancelled, instant) dipanggil sekali; nilai balik = durasi animasi (0 = seketika).
+function animateScrollTo(target, onDone) {
+  var info = scrollerInfo(target);
+  var scroller = info.scroller, isDocument = info.isDocument;
+  var startY = info.scrollY;
+  var endY = targetScrollY(target, info);
   var distance = endY - startY;
-  if (Math.abs(distance) < 2) return;
+  var reduced = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var doneCalled = false;
+  function done(cancelled, instant) {
+    if (doneCalled) return;
+    doneCalled = true;
+    if (onDone) onDone(cancelled, instant);
+  }
+  if (reduced || Math.abs(distance) < 2) {
+    cancelAnimationFrame(scrollAnim);
+    if (isDocument) window.scrollTo(0, endY); else scroller.scrollTop = endY;
+    target.focus({ preventScroll: true });
+    done(false, true);
+    return 0;
+  }
   var duration = Math.min(1400, Math.max(650, Math.abs(distance) * 0.35));
   var prevBehavior = scroller.style.scrollBehavior;
   scroller.style.scrollBehavior = "auto";
   cancelAnimationFrame(scrollAnim);
   var startTime = null, cancelled = false;
   function cancel() {
+    if (cancelled) return;
     cancelled = true;
     cancelAnimationFrame(scrollAnim);
     scroller.style.scrollBehavior = prevBehavior;
+    done(true, false);
   }
   window.addEventListener("wheel", cancel, { passive: true, once: true });
   window.addEventListener("touchmove", cancel, { passive: true, once: true });
@@ -935,9 +1009,11 @@ function animateScrollTo(target) {
       window.removeEventListener("touchmove", cancel);
       scroller.style.scrollBehavior = prevBehavior;
       target.focus({ preventScroll: true });
+      done(false, false);
     }
   }
   scrollAnim = requestAnimationFrame(step);
+  return duration;
 }
 
 function setActive(id) {
@@ -950,48 +1026,152 @@ function setActive(id) {
 }
 document.querySelectorAll("[data-section]").forEach(function (a) {
   a.addEventListener("click", function (e) {
-    var target = document.getElementById(a.getAttribute("data-section"));
+    var id = a.getAttribute("data-section");
+    var target = document.getElementById(id);
     if (!target) return;
     e.preventDefault();
-    setActive(a.getAttribute("data-section"));
-    try { history.replaceState(null, "", "#" + a.getAttribute("data-section")); } catch (err) {}
-    animateScrollTo(target);
+    setActive(id);
+    try { history.replaceState(null, "", "#" + id); } catch (err) {}
+    // Kunci status aktif ke tujuan selama animasi: di desktop Manufacturing
+    // A/B dan Growth/Reception sejajar, jadi posisi scroll saja tidak bisa
+    // membedakan pasangan itu — yang diklik yang harus menyala.
+    navSettled = null;
+    navLock = { id: id, start: performance.now(), duration: 650 };
+    var duration = animateScrollTo(target, function (cancelled, instant) {
+      navLock = null;
+      if (cancelled) {
+        navSettled = null;
+        if (updateRail) updateRail();
+        return;
+      }
+      navSettled = { id: id, scrollY: scrollerInfo(target).scrollY };
+      if (instant && updateRail) {
+        // Sudah di posisi tujuan (mis. klik MFG B saat sejajar MFG A):
+        // indikator meluncur pendek ke tautan yang diklik, bukan teleport.
+        var indicator = document.getElementById("rail-indicator");
+        var reduced = window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (indicator && !reduced) {
+          indicator.style.transition = "transform .35s ease, height .35s ease";
+          window.setTimeout(function () { indicator.style.transition = ""; }, 380);
+        }
+        updateRail();
+      }
+    });
+    if (navLock) navLock.duration = duration;
   });
 });
 
 render();
 
-// Indikator kuning rel kiri meluncur mengikuti posisi scroll antara
-// jangkar 01 Hasil dan 02 Roster; transform ditulis langsung ke DOM.
+// Indikator kuning rel kiri meluncur mengikuti posisi scroll melewati
+// jangkar 01 Hasil, kelima fasilitas, lalu 02 Roster. Jangkar dihitung
+// ulang dari DOM tiap update karena kartu fasilitas dibuat ulang tiap
+// render(); transform + tinggi indikator ditulis langsung ke DOM.
 (function () {
   var hasil = document.getElementById("hasil");
   var roster = document.getElementById("roster");
   var indicator = document.getElementById("rail-indicator");
-  if (!hasil || !roster) return;
-  if ("IntersectionObserver" in window) {
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) setActive(entry.target.id);
-      });
-    }, { rootMargin: "-40% 0px -55% 0px" });
-    observer.observe(hasil);
-    observer.observe(roster);
-  }
+  var links = Array.prototype.slice.call(document.querySelectorAll("[data-section]"));
+  if (!hasil || !roster || !indicator || !links.length) return;
   var scroller = findScroller(hasil);
   var isDocument = scroller === document.documentElement || scroller === document.body;
   var raf = 0;
+
+  function setIndicator(y, h) {
+    indicator.style.transform = "translateY(" + y + "px)";
+    indicator.style.height = h + "px";
+  }
   function update() {
     raf = 0;
-    if (!indicator) return;
     var scrollY = isDocument ? window.scrollY : scroller.scrollTop;
     var scrollerTop = isDocument ? 0 : scroller.getBoundingClientRect().top;
-    var hasilAnchor = hasil.getBoundingClientRect().top - scrollerTop + scrollY - 64;
-    var rosterAnchor = roster.getBoundingClientRect().top - scrollerTop + scrollY - 64;
-    var span = rosterAnchor - hasilAnchor;
-    var progress = span > 0 ? Math.min(1, Math.max(0, (scrollY - hasilAnchor) / span)) : 0;
-    indicator.style.transform = "translateY(" + progress * 56 + "px)";
+    var stops = [];
+    links.forEach(function (link) {
+      var id = link.getAttribute("data-section");
+      var target = document.getElementById(id);
+      if (!target) return;
+      stops.push({ id: id,
+        anchor: target.getBoundingClientRect().top - scrollerTop + scrollY - 64,
+        indY: link.offsetTop, indH: link.offsetHeight });
+    });
+    if (!stops.length) return;
+    function findStop(id) {
+      for (var i = 0; i < stops.length; i++) if (stops[i].id === id) return stops[i];
+      return null;
+    }
+    // Baru mendarat dari klik rel: tahan status aktif + indikator di tujuan
+    // sampai pengguna benar-benar scroll menjauh (pasangan sejajar di
+    // desktop tidak boleh langsung merebut status aktif).
+    if (navSettled && !navLock) {
+      if (Math.abs(scrollY - navSettled.scrollY) <= 24) {
+        var settledStop = findStop(navSettled.id);
+        if (settledStop) {
+          setIndicator(settledStop.indY, settledStop.indH);
+          if (activeSection !== settledStop.id) setActive(settledStop.id);
+          return;
+        }
+      }
+      navSettled = null;
+    }
+    // Pasangan fasilitas sejajar di desktop berbagi jangkar yang sama;
+    // untuk pemetaan scroll cukup yang pertama, yang kedua hanya aktif
+    // lewat klik (navLock/navSettled di atas).
+    var kept = [];
+    stops.forEach(function (s) {
+      if (!kept.length || s.anchor > kept[kept.length - 1].anchor + 8) kept.push(s);
+    });
+    var indY, indH, activeId, i, t;
+    if (scrollY <= kept[0].anchor) {
+      indY = kept[0].indY; indH = kept[0].indH; activeId = kept[0].id;
+    } else if (scrollY >= kept[kept.length - 1].anchor) {
+      var last = kept[kept.length - 1];
+      indY = last.indY; indH = last.indH; activeId = last.id;
+    } else {
+      for (i = 0; i < kept.length - 1; i++) {
+        if (scrollY >= kept[i].anchor && scrollY < kept[i + 1].anchor) {
+          t = (scrollY - kept[i].anchor) / (kept[i + 1].anchor - kept[i].anchor);
+          indY = kept[i].indY + (kept[i + 1].indY - kept[i].indY) * t;
+          indH = kept[i].indH + (kept[i + 1].indH - kept[i].indH) * t;
+          activeId = kept[i].id;
+          break;
+        }
+      }
+    }
+    if (navLock) {
+      // Selama animasi klik, indikator mengikuti scroll tapi makin
+      // ditarik ke tautan tujuan supaya mendarat persis di sana.
+      var locked = findStop(navLock.id);
+      if (locked) {
+        var lt = navLock.duration > 0
+          ? Math.min(1, (performance.now() - navLock.start) / navLock.duration) : 1;
+        var w = lt * lt;
+        indY += (locked.indY - indY) * w;
+        indH += (locked.indH - indH) * w;
+      }
+      setIndicator(indY, indH);
+      return;
+    }
+    setIndicator(indY, indH);
+    if (activeId && activeId !== activeSection) setActive(activeId);
   }
   function onScroll() { if (!raf) raf = requestAnimationFrame(update); }
+  updateRail = onScroll;
+
+  // Tautan langsung #fasilitas-... : kartunya baru ada sesudah render(),
+  // jadi lompatan awal ditangani di sini.
+  var hashId = window.location.hash ? window.location.hash.slice(1) : "";
+  var hashTarget = hashId ? document.getElementById(hashId) : null;
+  var hashKnown = links.some(function (a) {
+    return a.getAttribute("data-section") === hashId;
+  });
+  if (hashTarget && hashKnown) {
+    var info = scrollerInfo(hashTarget);
+    var y = targetScrollY(hashTarget, info);
+    if (info.isDocument) window.scrollTo(0, y); else info.scroller.scrollTop = y;
+    setActive(hashId);
+    navSettled = { id: hashId, scrollY: scrollerInfo(hashTarget).scrollY };
+  }
   update();
   scroller.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -1000,6 +1180,8 @@ render();
     var ro = new ResizeObserver(onScroll);
     ro.observe(hasil);
     ro.observe(roster);
+    var resultsEl = document.getElementById("results");
+    if (resultsEl) ro.observe(resultsEl);
   }
 })();
 </script>
