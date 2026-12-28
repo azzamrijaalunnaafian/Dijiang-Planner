@@ -951,6 +951,9 @@ document.getElementById("roster-list").addEventListener("click", function (e) {
   var id = btn.getAttribute("data-op");
   var i = state.excluded.indexOf(id);
   if (i >= 0) state.excluded.splice(i, 1); else state.excluded.push(id);
+  // Mengubah roster = ingin hasil sesuai roster sendiri, jadi mode
+  // rekomendasi otomatis pindah ke "Roster Saya" tanpa perlu mencet di atas.
+  state.mode = "roster";
   save(); render();
 });
 document.getElementById("reset-btn").addEventListener("click", function () {
