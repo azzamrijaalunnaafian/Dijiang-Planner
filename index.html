@@ -124,6 +124,8 @@ h1 .hl{background:var(--accent);padding:0 8px;box-decoration-break:clone;-webkit
   padding:16px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   background:rgba(17,17,16,.55)}
 .gp-overlay[hidden]{display:none}
+/* Tanpa clip-panel: potongan sudutnya memakan border di sudut kanan-atas
+   dan kiri-bawah, jadi popup pakai bingkai persegi utuh di semua sisi. */
 .gp-card{display:flex;flex-direction:column;width:min(348px,100%);max-height:min(72dvh,540px);
   background:var(--surface);border:2px solid var(--text);box-shadow:6px 6px 0 rgba(17,17,16,.35)}
 .gp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
@@ -497,11 +499,11 @@ footer a{font-weight:600;color:var(--accent);text-underline-offset:2px}
 </div>
 
 <div class="gp-overlay" id="growth-popup" hidden>
-  <div class="gp-card clip-panel" role="dialog" aria-modal="true" aria-labelledby="gp-title">
+  <div class="gp-card" role="dialog" aria-modal="true" aria-labelledby="gp-title">
     <div class="gp-head">
       <div>
         <p class="gp-title" id="gp-title">Item yang kamu tanam?</p>
-        <p class="gp-sub">Scroll, lalu pencet gambar itemnya — kategorinya kepilih otomatis.</p>
+        <p class="gp-sub" id="gp-sub">Pencet gambar itemnya — kategorinya kepilih otomatis.</p>
       </div>
       <button type="button" class="gp-close" id="gp-close" aria-label="Tutup">✕</button>
     </div>
@@ -864,31 +866,32 @@ var PEEK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
   'stroke-linecap="square" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/>' +
   '<path d="M15.5 15.5 L21 21"/></svg>';
 
-// Popup item Growth: kecil, bisa di-scroll, isinya ketiga kategori
-// tergrup supaya cukup buka sekali. Dibuka dari kaca pembesar kategori
-// tertentu -> langsung scroll ke grup itu. Pencet gambar item = pilih
-// kategorinya + popup tutup.
+// Popup item Growth: kecil, isinya hanya item kategori yang kaca
+// pembesarnya dipencet (Fungi -> item Fungi saja, dst). Pencet gambar
+// item = pilih kategorinya + popup tutup.
 var growthPopupReturnFocus = null;
 function openGrowthPopup(category) {
   var overlay = document.getElementById("growth-popup");
   var body = document.getElementById("gp-body");
   var options = SEGMENTS.filter(function (s) { return s.key === "growth"; })[0].options;
-  body.innerHTML = options.map(function (opt) {
-    var current = state.growth === opt[0];
-    return '<div class="gp-cat' + (current ? " current" : "") + '" data-gp-cat="' + opt[0] + '">' +
-      '<p class="gp-cat-head"><span class="gp-cat-name">' + esc(opt[1]) + "</span>" +
-      (current ? '<span class="gp-cat-badge">Sedang kepilih</span>' : "") + "</p>" +
-      '<div class="gp-grid">' +
-      GROWTH_ITEMS[opt[0]].map(function (it) {
-        return '<button type="button" class="gp-item" data-gp-item="' + opt[0] +
-          '" aria-label="Pilih kategori ' + esc(opt[1]) + " (" + esc(it[0]) + ')">' +
-          '<span class="gp-thumb"><img src="' + it[1] + '" alt="" loading="lazy"></span>' +
-          '<span class="gp-item-name">' + esc(it[0]) + "</span></button>";
-      }).join("") + "</div></div>";
-  }).join("");
+  var opt = options.filter(function (o) { return o[0] === category; })[0] || options[0];
+  var current = state.growth === opt[0];
+  document.getElementById("gp-title").textContent = "Item " + opt[1];
+  document.getElementById("gp-sub").textContent =
+    "Ini item kategori " + opt[1] + ". Pencet gambarnya buat milih kategori ini.";
+  body.innerHTML =
+    '<div class="gp-cat' + (current ? " current" : "") + '" data-gp-cat="' + opt[0] + '">' +
+    '<p class="gp-cat-head"><span class="gp-cat-name">' + esc(opt[1]) + "</span>" +
+    (current ? '<span class="gp-cat-badge">Sedang kepilih</span>' : "") + "</p>" +
+    '<div class="gp-grid">' +
+    GROWTH_ITEMS[opt[0]].map(function (it) {
+      return '<button type="button" class="gp-item" data-gp-item="' + opt[0] +
+        '" aria-label="Pilih kategori ' + esc(opt[1]) + " (" + esc(it[0]) + ')">' +
+        '<span class="gp-thumb"><img src="' + it[1] + '" alt="" loading="lazy"></span>' +
+        '<span class="gp-item-name">' + esc(it[0]) + "</span></button>";
+    }).join("") + "</div></div>";
   overlay.hidden = false;
-  var section = body.querySelector('[data-gp-cat="' + category + '"]');
-  body.scrollTop = section ? Math.max(0, section.offsetTop - 10) : 0;
+  body.scrollTop = 0;
   document.getElementById("gp-close").focus();
 }
 function closeGrowthPopup() {
@@ -958,7 +961,7 @@ function render() {
           '" title="Lihat item ' + esc(opt[1]) + '">' + PEEK_SVG + "</button></span>";
       }).join("") + "</div>" +
       (isGrowth
-        ? '<p class="growth-hint">Ragu itemmu masuk kategori mana? Pencet kaca pembesarnya, lalu pencet gambar itemnya.</p>'
+        ? '<p class="growth-hint">Ragu itemmu masuk kategori mana? Pencet kaca pembesar di samping tiap kategori buat lihat itemnya, lalu pencet gambar item yang kamu tanam.</p>'
         : "") +
       "</div>";
   }).join("");
