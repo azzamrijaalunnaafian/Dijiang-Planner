@@ -297,7 +297,7 @@ footer a{font-weight:600;color:var(--accent);text-underline-offset:2px}
   .foot-legal{margin-top:32px;padding-top:20px}
 }
 @media (min-width:768px){
-  .controls-grid{grid-template-columns:repeat(3,1fr);gap:40px}
+  .controls-grid{grid-template-columns:repeat(2,1fr);gap:32px 40px}
   .roster-grid{grid-template-columns:repeat(3,1fr);gap:28px}
   .op-btn{padding:20px}
   .op-name{font-size:18px}
@@ -312,6 +312,7 @@ footer a{font-weight:600;color:var(--accent);text-underline-offset:2px}
   .rail-link.fac{height:54px}
   .rail-link.fac .lbl{font-size:9px;letter-spacing:.05em;text-align:left}
   .rail-bottom{align-items:flex-start;padding-left:20px}
+  .controls-grid{grid-template-columns:repeat(4,1fr);gap:32px}
   main{padding:0 144px 0 48px}
   .outline-text{font-size:190px}
   .results{grid-template-columns:repeat(2,1fr);gap:40px}
@@ -510,6 +511,9 @@ var OPERATORS = RAW_OPERATORS.map(function (r) {
 });
 
 var GROWTH_LABELS = { fungi: "Fungi / Jamur", vitrified: "Vitrified Plants", mineral: "Rare Minerals" };
+// Kategori Manufacturing: "mixed" = Cabin A EXP Operator + Cabin B EXP Senjata,
+// "op" = kedua cabin EXP Operator, "weapon" = kedua cabin EXP Senjata.
+var MFG_LABELS = { mixed: "Campuran", op: "EXP Operator Semua", weapon: "EXP Senjata Semua" };
 
 var FACILITIES = [
   { id: "nexus", code: "01", name: "Control Nexus", desc: "Regenerasi Mood seluruh operator" },
@@ -525,18 +529,25 @@ var PRIMARY_LABEL = {
   growth: "Growth Chamber", reception: "Efisiensi Clue"
 };
 
-function primaryKind(facility, growth) {
+function primaryKind(facility, growth, mfg) {
   if (facility === "nexus") return "moodRegen";
-  if (facility === "mfgOp") return "opExp";
-  if (facility === "mfgWeapon") return "weaponExp";
+  if (facility === "mfgOp") return mfg === "weapon" ? "weaponExp" : "opExp";
+  if (facility === "mfgWeapon") return mfg === "op" ? "opExp" : "weaponExp";
   if (facility === "growth") return growth;
   return "clueEff";
 }
 
-function evaluate(op, facility, tier, growth) {
+function primaryLabel(facility, mfg) {
+  if (facility === "mfgOp" || facility === "mfgWeapon") {
+    return primaryKind(facility, null, mfg) === "opExp" ? "EXP Operator" : "EXP Senjata";
+  }
+  return PRIMARY_LABEL[facility];
+}
+
+function evaluate(op, facility, tier, growth, mfg) {
   var idx = tier === "high" ? 1 : 0;
   var raw = RAW_OF[facility];
-  var primary = primaryKind(facility, growth);
+  var primary = primaryKind(facility, growth, mfg);
   var primaryPct = 0, moodDrop = 0, clueRates = [], skillsUsed = [];
   op.skills.forEach(function (skill) {
     if (skill.facility !== raw) return;
@@ -555,7 +566,7 @@ function evaluate(op, facility, tier, growth) {
   if (primaryPct > 0) {
     parts.push(facility === "nexus"
       ? "Mood Regeneration seluruh operator +" + primaryPct + "%"
-      : "+" + primaryPct + "% " + (facility === "growth" ? GROWTH_LABELS[growth] : PRIMARY_LABEL[facility]));
+      : "+" + primaryPct + "% " + (facility === "growth" ? GROWTH_LABELS[growth] : primaryLabel(facility, mfg)));
   }
   if (moodDrop > 0) parts.push("Mood Drop seluruh operator kabin −" + moodDrop + "%");
   clueRates.forEach(function (c) {
@@ -596,7 +607,7 @@ function skillSummary(op, tier, compact) {
 // source -> operator (cap 1) -> fasilitas (cap 1, cost = -skor) -> sink (cap 3).
 // 15 augmentasi shortest-path (Bellman-Ford) = penempatan global optimum,
 // tanpa operator dobel antar fasilitas.
-function optimize(pool, tier, growth) {
+function optimize(pool, tier, growth, mfg) {
   var F = FACILITIES.length, N = pool.length, SRC = 0;
   var opNode = function (i) { return 1 + i; };
   var facNode = function (f) { return 1 + N + f; };
@@ -610,7 +621,7 @@ function optimize(pool, tier, growth) {
     return fwd;
   }
   var evals = pool.map(function (op) {
-    return FACILITIES.map(function (meta) { return evaluate(op, meta.id, tier, growth); });
+    return FACILITIES.map(function (meta) { return evaluate(op, meta.id, tier, growth, mfg); });
   });
   var opFacEdges = pool.map(function () { return []; });
   pool.forEach(function (_, i) { addEdge(SRC, opNode(i), 1, 0); });
@@ -681,7 +692,7 @@ function optimize(pool, tier, growth) {
 // ---- State + render (versi statis, tersimpan di localStorage) ----
 "use strict";
 var STORAGE_KEY = "dijiang-efficiency-planner-v1";
-var state = { excluded: [], mode: "roster", tier: "high", growth: "fungi" };
+var state = { excluded: [], mode: "roster", tier: "high", growth: "fungi", mfg: "mixed" };
 try {
   var saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "null");
   if (saved && typeof saved === "object") {
@@ -693,6 +704,7 @@ try {
     if (saved.mode === "roster" || saved.mode === "all") state.mode = saved.mode;
     if (saved.tier === "low" || saved.tier === "high") state.tier = saved.tier;
     if (GROWTH_LABELS[saved.growth]) state.growth = saved.growth;
+    if (MFG_LABELS[saved.mfg]) state.mfg = saved.mfg;
   }
 } catch (e) { /* localStorage tidak tersedia: jalan tanpa simpan */ }
 
@@ -764,6 +776,7 @@ function portraitHtml(op, notOwned, cls) {
 var SEGMENTS = [
   { key: "mode", label: "Mode rekomendasi", options: [["roster", "Roster Saya"], ["all", "Lihat Semua"]] },
   { key: "tier", label: "Asumsi tier skill", options: [["low", "E1/E2 · Level 1"], ["high", "E3/E4 · Level 2"]] },
+  { key: "mfg", label: "Kategori Manufacturing", options: [["mixed", "Campuran"], ["op", "EXP Operator Semua"], ["weapon", "EXP Senjata Semua"]] },
   { key: "growth", label: "Kategori Growth Chamber", options: [["fungi", "Fungi"], ["vitrified", "Vitrified"], ["mineral", "Mineral"]] }
 ];
 var FILTERS = [
@@ -777,7 +790,7 @@ function render() {
   state.excluded.forEach(function (id) { excludedSet[id] = true; });
   var pool = state.mode === "all" ? OPERATORS
     : OPERATORS.filter(function (op) { return !excludedSet[op.id]; });
-  var results = optimize(pool, state.tier, state.growth);
+  var results = optimize(pool, state.tier, state.growth, state.mfg);
   var recommended = {};
   results.forEach(function (r) {
     r.placements.forEach(function (p) { recommended[p.operator.id] = true; });
@@ -844,11 +857,14 @@ function render() {
       '<p class="fac-code">Fasilitas ' + result.meta.code + "</p>" +
       '<h3 class="fac-name">' + esc(result.meta.name) + "</h3>" +
       '<p class="fac-desc">' + esc(result.meta.id === "growth"
-        ? "Kategori aktif: " + GROWTH_LABELS[state.growth] : result.meta.desc) + "</p></div>" +
+        ? "Kategori aktif: " + GROWTH_LABELS[state.growth]
+        : (result.meta.id === "mfgOp" || result.meta.id === "mfgWeapon")
+          ? "Produksi " + primaryLabel(result.meta.id, state.mfg)
+          : result.meta.desc) + "</p></div>" +
       '<div class="fac-total"><p class="pct">+' + result.primaryTotal + '%</p>' +
       '<div class="rule" aria-hidden="true"></div>' +
       '<p class="plabel">' + esc(result.meta.id === "growth"
-        ? GROWTH_LABELS[state.growth] : PRIMARY_LABEL[result.meta.id]) + "</p>" +
+        ? GROWTH_LABELS[state.growth] : primaryLabel(result.meta.id, state.mfg)) + "</p>" +
       (result.moodDropTotal > 0
         ? '<p class="mood">Mood Drop −' + result.moodDropTotal + "%</p>" : "") +
       "</div></div>" +
