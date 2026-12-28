@@ -110,18 +110,47 @@ h1 .hl{background:var(--accent);padding:0 8px;box-decoration-break:clone;-webkit
   font-family:var(--font-display);font-size:13px;font-weight:700}
 .seg button:hover{color:var(--text)}
 .seg button[aria-pressed="true"]{background:var(--text);color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
-/* Kategori Growth: tile label + 6 ikon item, dikenali dari gambarnya */
-.seg.growth-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:430px}
-.seg.growth-seg button{display:flex;flex-direction:column;align-items:stretch;gap:7px;
-  border:1px solid var(--border);background:var(--surface-2);padding:8px;text-align:left}
-.seg.growth-seg button:hover{border-color:var(--text)}
-.seg.growth-seg button[aria-pressed="true"]{background:var(--text);border-color:var(--text)}
-.growth-name{font-family:var(--font-display);font-size:13px;font-weight:800;line-height:1.1}
-.growth-icons{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
-.growth-icons span{display:block;background:#262624;
-  clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%)}
-.growth-icons img{display:block;width:100%;height:auto;aspect-ratio:1}
-.growth-hint{margin:7px 0 0;max-width:430px;font-size:12px;line-height:1.4;color:var(--dim)}
+/* Kategori Growth: tombol teks biasa + kaca pembesar untuk lihat itemnya */
+.growth-opt{display:inline-flex;align-items:stretch}
+.growth-opt .growth-peek{display:inline-flex;align-items:center;justify-content:center;
+  padding:6px 7px;color:var(--dim)}
+.growth-opt .growth-peek svg{display:block;width:15px;height:15px}
+.growth-opt .growth-peek:hover{color:var(--text);background:var(--accent)}
+.growth-opt.active .growth-peek{background:var(--text);color:var(--accent)}
+.growth-opt.active .growth-peek:hover{background:var(--text);color:#fff}
+.growth-hint{margin:7px 0 0;font-size:12px;line-height:1.4;color:var(--dim)}
+/* Popup item Growth: kecil, di tengah, isi bisa di-scroll */
+.gp-overlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  padding:16px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(17,17,16,.55)}
+.gp-overlay[hidden]{display:none}
+.gp-card{display:flex;flex-direction:column;width:min(348px,100%);max-height:min(72dvh,540px);
+  background:var(--surface);border:2px solid var(--text);box-shadow:6px 6px 0 rgba(17,17,16,.35)}
+.gp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:12px 14px 10px;border-bottom:2px solid var(--text)}
+.gp-title{margin:0;font-family:var(--font-display);font-size:16px;font-weight:900;
+  letter-spacing:-.01em;text-transform:uppercase}
+.gp-sub{margin:3px 0 0;font-size:12px;line-height:1.4;color:var(--dim)}
+.gp-close{flex-shrink:0;border:2px solid var(--text);background:var(--accent);color:var(--on-accent);
+  width:32px;height:32px;min-height:32px;padding:0;font-family:var(--font-display);
+  font-size:15px;font-weight:900;line-height:1}
+.gp-body{position:relative;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 14px}
+.gp-cat{margin-top:14px}
+.gp-cat-head{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.gp-cat-name{font-family:var(--font-mono);font-size:11px;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase}
+.gp-cat.current .gp-cat-name{background:var(--accent);padding:2px 6px}
+.gp-cat-badge{font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--dim)}
+.gp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gp-item{display:flex;flex-direction:column;align-items:stretch;gap:5px;border:1px solid var(--border);
+  background:var(--surface-2);padding:6px;text-align:center;color:var(--text)}
+.gp-item:hover,.gp-item:focus-visible{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+.gp-item:active{background:var(--accent)}
+.gp-item .gp-thumb{display:block;background:#262624;
+  clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+.gp-item img{display:block;width:100%;height:auto;aspect-ratio:1}
+.gp-item .gp-item-name{font-size:11px;font-weight:600;line-height:1.25}
 .controls-note{margin:16px 0 0;max-width:48rem;font-size:13px;line-height:1.375;color:var(--dim)}
 .controls-note .wide-only{display:none}
 .missing-note{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--danger)}
@@ -464,6 +493,19 @@ footer a{font-weight:600;color:var(--accent);text-underline-offset:2px}
         </footer>
       </div>
     </main>
+  </div>
+</div>
+
+<div class="gp-overlay" id="growth-popup" hidden>
+  <div class="gp-card clip-panel" role="dialog" aria-modal="true" aria-labelledby="gp-title">
+    <div class="gp-head">
+      <div>
+        <p class="gp-title" id="gp-title">Item yang kamu tanam?</p>
+        <p class="gp-sub">Scroll, lalu pencet gambar itemnya — kategorinya kepilih otomatis.</p>
+      </div>
+      <button type="button" class="gp-close" id="gp-close" aria-label="Tutup">✕</button>
+    </div>
+    <div class="gp-body" id="gp-body"></div>
   </div>
 </div>
 <script>
@@ -815,6 +857,57 @@ var GROWTH_ITEMS = {
     ["Protocolith", "data:image/webp;base64,UklGRowEAABXRUJQVlA4WAoAAAAQAAAAJgAAJgAAQUxQSK4BAAABkGzbtmk7c+19b2zbTmq2VbJdVNX2F9i2bZRsF23bOXvN4GDfmx+IiAnAfywmOwxgJAssclYEJGMWLW99W5gbkiGDNh+pXJU3Q8aU/8Bf+pMzU+JPAIsN/EWqe98J4g2waMyAJB1PlYb4ErHYG8aAc9J+RCAWzekYqvq+HcTHvyks568wOu4vDvEkuEoXofpzmIVfQYn31Ag6bisL8WJRj8o4Rxt6m8UgBrmzvh9B+j5dHLeshq8SH6hRyoczSvmxqBnEO9IzB7wa1HaM+2t5HYgXi0bUKOWjySW9mJRFtR/UCMcrfXPCs83/Ul2E8khreDRoMbEgsJ5BmPLj/LqQBAJYrOOdUbnyP6ZG3BhVMBEAg90kb3fdwyCEP7Z1TFkPgpLH+ZNUhiqfjs4FQBIBKDmPdIz6NHfynhk54FGQc/gz1bDIPYUlGcRgpHMx3M+A7wbngiRCSrow0Cjy27VV/XP7gMEEBi7E8cetzeNaFhJ4FZlAqnNKfjs5vUNJgW/BuOdKMnh4cEIdAcQXBG2m77x1ftvMPhUBQQbF5C/XomvzCmlko0U2igCQLPANVlA4ILgCAADwDgCdASonACcAPmEskUakIqGhJypIgAwJYgC9gM3+k9EG2lu3feRsAY/gH4Nd9P9g6BDzBublT2MO8BLQ8KXn0Z4/pT2B/1F/4PAl/sqrtfP1FsyQRqQsxfxesNZKztOQZWghXjqEj/Z2wvgL42GH70zmc+2cfucausmmndVw4AD+htv40A+NuUw+3nmzJbhhTZD724khL3P02L/cJdBbIAVoJN7PvPfGx9M+RDXtCVAxrPIex/CT17oxrTXZOvBUltfHMSXsKbA/c9TEihFnOBjnY695bzUIC91bB8tqXuLhna9KJVer+KFGQm9kDfISqO3IBgI0gvqWNy3ji1Gwq/xSC1089N1K5eICG1ESaWY7x0A379GF/+4xD5comem43znb/RC4/Z950OCk8Ynx/YS1eN5P1xWzhS4zMijo8HcyIIwycmqTp218+b6stqHNqz9RQjZIxZHKI98DE/VhDsOz8NjUWCnR/KehH3CS02oCG+WLNONZJE2H4+YUd4fabz5kCfc+wtIWpCU7VjFQArQN6QY8G3Mf6f80zZDNwPe2UWDvyo1MLlwsOJoDiTCASP7zPzByjUAPotrirqkedGWSbjP8az7QXh3/ep7fJ1+W8cCg31i4gE6e6Xt8WP89zrmzNnyPwyViaE5fozpxXJXGFE1pPB1/8Z4cc4JLLi1KN7ErmxTNALUU503hN6trGOQ4P2K2Gc5M0UT9/k7kbIf/mvna9RV5/L+7x/uwBXxd3/AHdQHLZYtdP07zF+nd5j2TPwnY/G0naSziEu3Ie9jE94ucVjKyxYsbPtliUNcgey3/d80oW1F6kxRQRX+Sgt6GX/OeZqQqDxJ8vRb6xBpP9i2x70LkZJriqf8lshbhPt933O4625vzG1wjtk9vk86NRfaGJ0dNv2AVmbgRo8CsyowAAAA="],
   ],
 };
+// Ikon kaca pembesar di samping label kategori Growth.
+var PEEK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" ' +
+  'stroke-linecap="square" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/>' +
+  '<path d="M15.5 15.5 L21 21"/></svg>';
+
+// Popup item Growth: kecil, bisa di-scroll, isinya ketiga kategori
+// tergrup supaya cukup buka sekali. Dibuka dari kaca pembesar kategori
+// tertentu -> langsung scroll ke grup itu. Pencet gambar item = pilih
+// kategorinya + popup tutup.
+var growthPopupReturnFocus = null;
+function openGrowthPopup(category) {
+  var overlay = document.getElementById("growth-popup");
+  var body = document.getElementById("gp-body");
+  var options = SEGMENTS.filter(function (s) { return s.key === "growth"; })[0].options;
+  body.innerHTML = options.map(function (opt) {
+    var current = state.growth === opt[0];
+    return '<div class="gp-cat' + (current ? " current" : "") + '" data-gp-cat="' + opt[0] + '">' +
+      '<p class="gp-cat-head"><span class="gp-cat-name">' + esc(opt[1]) + "</span>" +
+      (current ? '<span class="gp-cat-badge">Sedang kepilih</span>' : "") + "</p>" +
+      '<div class="gp-grid">' +
+      GROWTH_ITEMS[opt[0]].map(function (it) {
+        return '<button type="button" class="gp-item" data-gp-item="' + opt[0] +
+          '" aria-label="Pilih kategori ' + esc(opt[1]) + " (" + esc(it[0]) + ')">' +
+          '<span class="gp-thumb"><img src="' + it[1] + '" alt="" loading="lazy"></span>' +
+          '<span class="gp-item-name">' + esc(it[0]) + "</span></button>";
+      }).join("") + "</div></div>";
+  }).join("");
+  overlay.hidden = false;
+  var section = body.querySelector('[data-gp-cat="' + category + '"]');
+  body.scrollTop = section ? Math.max(0, section.offsetTop - 10) : 0;
+  document.getElementById("gp-close").focus();
+}
+function closeGrowthPopup() {
+  document.getElementById("growth-popup").hidden = true;
+  if (growthPopupReturnFocus) {
+    var btn = document.querySelector('[data-peek="' + growthPopupReturnFocus + '"]');
+    if (btn) btn.focus();
+    growthPopupReturnFocus = null;
+  }
+}
+document.getElementById("growth-popup").addEventListener("click", function (e) {
+  if (e.target === this || e.target.closest("#gp-close")) { closeGrowthPopup(); return; }
+  var item = e.target.closest("[data-gp-item]");
+  if (!item) return;
+  state.growth = item.getAttribute("data-gp-item");
+  save(); render(); closeGrowthPopup();
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !document.getElementById("growth-popup").hidden) closeGrowthPopup();
+});
+
 var SEGMENTS = [
   { key: "mode", label: "Mode rekomendasi", options: [["roster", "Roster Saya"], ["all", "Lihat Semua"]] },
   { key: "tier", label: "Asumsi tier skill", options: [["low", "E1/E2 · Level 1"], ["high", "E3/E4 · Level 2"]] },
@@ -850,23 +943,20 @@ function render() {
   document.getElementById("controls").innerHTML = SEGMENTS.map(function (seg) {
     var isGrowth = seg.key === "growth";
     return '<div><p class="seg-label"><span class="sq" aria-hidden="true"></span>' + esc(seg.label) + '</p>' +
-      '<div class="seg' + (isGrowth ? " growth-seg" : "") + '" role="group" aria-label="' + esc(seg.label) + '">' +
+      '<div class="seg" role="group" aria-label="' + esc(seg.label) + '">' +
       seg.options.map(function (opt) {
         var attrs = ' type="button" data-pref="' + seg.key + '" data-value="' + opt[0] +
           '" aria-pressed="' + (state[seg.key] === opt[0]) + '"';
         if (!isGrowth) return "<button" + attrs + ">" + esc(opt[1]) + "</button>";
-        var items = GROWTH_ITEMS[opt[0]];
-        var names = items.map(function (it) { return it[0]; }).join(", ");
-        return "<button" + attrs + ' aria-label="' + esc(opt[1] + ": " + names) +
-          '" title="' + esc(names) + '">' +
-          '<span class="growth-name">' + esc(opt[1]) + "</span>" +
-          '<span class="growth-icons" aria-hidden="true">' +
-          items.map(function (it) {
-            return '<span><img src="' + it[1] + '" alt="" loading="lazy"></span>';
-          }).join("") + "</span></button>";
+        var active = state.growth === opt[0];
+        return '<span class="growth-opt' + (active ? " active" : "") + '">' +
+          "<button" + attrs + ">" + esc(opt[1]) + "</button>" +
+          '<button type="button" class="growth-peek" data-peek="' + opt[0] +
+          '" aria-haspopup="dialog" aria-label="Lihat gambar item ' + esc(opt[1]) +
+          '" title="Lihat item ' + esc(opt[1]) + '">' + PEEK_SVG + "</button></span>";
       }).join("") + "</div>" +
       (isGrowth
-        ? '<p class="growth-hint">Cocokkan gambar item yang kamu tanam dengan kategorinya.</p>'
+        ? '<p class="growth-hint">Ragu itemmu masuk kategori mana? Pencet kaca pembesarnya, lalu pencet gambar itemnya.</p>'
         : "") +
       "</div>";
   }).join("");
@@ -991,6 +1081,12 @@ function statHtml(label, value, danger) {
 }
 
 document.getElementById("controls").addEventListener("click", function (e) {
+  var peek = e.target.closest("[data-peek]");
+  if (peek) {
+    growthPopupReturnFocus = peek.getAttribute("data-peek");
+    openGrowthPopup(growthPopupReturnFocus);
+    return;
+  }
   var btn = e.target.closest("[data-pref]");
   if (!btn) return;
   state[btn.getAttribute("data-pref")] = btn.getAttribute("data-value");
