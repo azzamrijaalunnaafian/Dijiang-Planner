@@ -338,6 +338,32 @@ footer a{font-weight:600;color:var(--accent);text-underline-offset:2px}
   .rail-owned{display:none}
   .rail .hex-wrap{height:28px;width:25px}
 }
+/* Mobile: rel kiri jadi bottom navigation, konten lebar penuh */
+@media (max-width:639px){
+  main{padding:0 30px 0 16px}
+  .wrap{padding-bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .rail{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:50;width:auto;height:auto;
+    flex-direction:row;align-items:stretch;border-right:0;border-top:2px solid var(--text);
+    background:var(--surface);box-shadow:0 -6px 20px rgba(17,17,16,.10);
+    padding:0 2px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .rail-logo,.rail-vertical,.rail-group,.rail-bottom{display:none}
+  .rail-nav{margin-top:0;flex-direction:row;width:100%}
+  .rail-indicator{top:0;left:0;width:0;height:4px}
+  .rail-link,.rail-link.fac{flex:1 1 0;min-width:0;width:auto;height:56px;padding:6px 1px 4px}
+  .rail-link .no,.rail-link .lbl{white-space:nowrap}
+  .rail-link .lbl,.rail-link.fac .lbl{margin-top:0;font-family:var(--font-display);
+    font-size:clamp(8.5px,2.5vw,10px);font-weight:700;letter-spacing:-.01em;text-transform:none;color:var(--dim)}
+  .rail-link .no,.rail-link.fac .no{font-size:clamp(8.5px,2.5vw,10px);font-weight:700;letter-spacing:-.01em;color:var(--dim)}
+  .rail-link.active .lbl,.rail-link.active .no{color:var(--text);font-weight:900}
+  /* Satu label pendek per item: Hasil, Nexus, MFG A, MFG B, Growth, Reception, Roster */
+  .rail-link[data-section="hasil"] .no,
+  .rail-link[data-section="roster"] .no,
+  .rail-link[data-section="fasilitas-nexus"] .no,
+  .rail-link[data-section="fasilitas-growth"] .no,
+  .rail-link[data-section="fasilitas-reception"] .no,
+  .rail-link[data-section="fasilitas-mfgOp"] .lbl,
+  .rail-link[data-section="fasilitas-mfgWeapon"] .lbl{display:none}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *{transition:none!important;animation:none!important}
@@ -359,7 +385,7 @@ footer a{font-weight:600;color:var(--accent);text-underline-offset:2px}
         <a class="rail-link fac" href="#fasilitas-mfgOp" data-section="fasilitas-mfgOp" aria-label="Manufacturing Cabin A"><span class="no">MFG A</span><span class="lbl"><span class="short">Cabin A</span><span class="full">Manufacturing Cabin A</span></span></a>
         <a class="rail-link fac" href="#fasilitas-mfgWeapon" data-section="fasilitas-mfgWeapon" aria-label="Manufacturing Cabin B"><span class="no">MFG B</span><span class="lbl"><span class="short">Cabin B</span><span class="full">Manufacturing Cabin B</span></span></a>
         <a class="rail-link fac" href="#fasilitas-growth" data-section="fasilitas-growth" aria-label="Growth Chamber"><span class="no">GC</span><span class="lbl"><span class="short">Growth</span><span class="full">Growth Chamber</span></span></a>
-        <a class="rail-link fac" href="#fasilitas-reception" data-section="fasilitas-reception" aria-label="Reception Room"><span class="no">RR</span><span class="lbl"><span class="short">Recept.</span><span class="full">Reception Room</span></span></a>
+        <a class="rail-link fac" href="#fasilitas-reception" data-section="fasilitas-reception" aria-label="Reception Room"><span class="no">RR</span><span class="lbl"><span class="short">Reception</span><span class="full">Reception Room</span></span></a>
         <a class="rail-link" href="#roster" data-section="roster"><span class="no">02</span><span class="lbl">Roster</span></a>
       </nav>
       <div class="rail-bottom">
@@ -952,11 +978,14 @@ function scrollerInfo(target) {
     scrollY: isDocument ? window.scrollY : scroller.scrollTop,
     top: isDocument ? 0 : scroller.getBoundingClientRect().top };
 }
+function navOffset() {
+  return window.matchMedia && window.matchMedia("(max-width: 639px)").matches ? 16 : 64;
+}
 function targetScrollY(target, info) {
   var maxY = info.isDocument
     ? document.documentElement.scrollHeight - window.innerHeight
     : info.scroller.scrollHeight - info.scroller.clientHeight;
-  var y = target.getBoundingClientRect().top - info.top + info.scrollY - 64;
+  var y = target.getBoundingClientRect().top - info.top + info.scrollY - navOffset();
   return Math.max(0, Math.min(y, maxY));
 }
 // onDone(cancelled, instant) dipanggil sekali; nilai balik = durasi animasi (0 = seketika).
@@ -1052,7 +1081,7 @@ document.querySelectorAll("[data-section]").forEach(function (a) {
         var reduced = window.matchMedia &&
           window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (indicator && !reduced) {
-          indicator.style.transition = "transform .35s ease, height .35s ease";
+          indicator.style.transition = "transform .35s ease, width .35s ease, height .35s ease";
           window.setTimeout(function () { indicator.style.transition = ""; }, 380);
         }
         updateRail();
@@ -1078,9 +1107,17 @@ render();
   var isDocument = scroller === document.documentElement || scroller === document.body;
   var raf = 0;
 
-  function setIndicator(y, h) {
-    indicator.style.transform = "translateY(" + y + "px)";
+  function setIndicator(x, y, w, h) {
+    indicator.style.transform = "translate(" + x + "px," + y + "px)";
+    indicator.style.width = w + "px";
     indicator.style.height = h + "px";
+  }
+  function stopBox(stop) {
+    // Mobile: indikator horizontal di atas bottom nav; desktop: vertikal di rel kiri.
+    var mobile = window.matchMedia && window.matchMedia("(max-width: 639px)").matches;
+    return mobile
+      ? { x: stop.indX, y: 0, w: stop.indW, h: 4 }
+      : { x: 0, y: stop.indY, w: 3, h: stop.indH };
   }
   function update() {
     raf = 0;
@@ -1092,7 +1129,8 @@ render();
       var target = document.getElementById(id);
       if (!target) return;
       stops.push({ id: id,
-        anchor: target.getBoundingClientRect().top - scrollerTop + scrollY - 64,
+        anchor: target.getBoundingClientRect().top - scrollerTop + scrollY - navOffset(),
+        indX: link.offsetLeft, indW: link.offsetWidth,
         indY: link.offsetTop, indH: link.offsetHeight });
     });
     if (!stops.length) return;
@@ -1107,7 +1145,8 @@ render();
       if (Math.abs(scrollY - navSettled.scrollY) <= 24) {
         var settledStop = findStop(navSettled.id);
         if (settledStop) {
-          setIndicator(settledStop.indY, settledStop.indH);
+          var sb = stopBox(settledStop);
+          setIndicator(sb.x, sb.y, sb.w, sb.h);
           if (activeSection !== settledStop.id) setActive(settledStop.id);
           return;
         }
@@ -1121,18 +1160,19 @@ render();
     stops.forEach(function (s) {
       if (!kept.length || s.anchor > kept[kept.length - 1].anchor + 8) kept.push(s);
     });
-    var indY, indH, activeId, i, t;
+    var box, activeId, i, t;
     if (scrollY <= kept[0].anchor) {
-      indY = kept[0].indY; indH = kept[0].indH; activeId = kept[0].id;
+      box = stopBox(kept[0]); activeId = kept[0].id;
     } else if (scrollY >= kept[kept.length - 1].anchor) {
       var last = kept[kept.length - 1];
-      indY = last.indY; indH = last.indH; activeId = last.id;
+      box = stopBox(last); activeId = last.id;
     } else {
       for (i = 0; i < kept.length - 1; i++) {
         if (scrollY >= kept[i].anchor && scrollY < kept[i + 1].anchor) {
           t = (scrollY - kept[i].anchor) / (kept[i + 1].anchor - kept[i].anchor);
-          indY = kept[i].indY + (kept[i + 1].indY - kept[i].indY) * t;
-          indH = kept[i].indH + (kept[i + 1].indH - kept[i].indH) * t;
+          var a = stopBox(kept[i]), b = stopBox(kept[i + 1]);
+          box = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t,
+                  w: a.w + (b.w - a.w) * t, h: a.h + (b.h - a.h) * t };
           activeId = kept[i].id;
           break;
         }
@@ -1142,17 +1182,20 @@ render();
       // Selama animasi klik, indikator mengikuti scroll tapi makin
       // ditarik ke tautan tujuan supaya mendarat persis di sana.
       var locked = findStop(navLock.id);
-      if (locked) {
+      if (locked && box) {
         var lt = navLock.duration > 0
           ? Math.min(1, (performance.now() - navLock.start) / navLock.duration) : 1;
-        var w = lt * lt;
-        indY += (locked.indY - indY) * w;
-        indH += (locked.indH - indH) * w;
+        var wgt = lt * lt;
+        var lb = stopBox(locked);
+        box.x += (lb.x - box.x) * wgt;
+        box.y += (lb.y - box.y) * wgt;
+        box.w += (lb.w - box.w) * wgt;
+        box.h += (lb.h - box.h) * wgt;
       }
-      setIndicator(indY, indH);
+      if (box) setIndicator(box.x, box.y, box.w, box.h);
       return;
     }
-    setIndicator(indY, indH);
+    if (box) setIndicator(box.x, box.y, box.w, box.h);
     if (activeId && activeId !== activeSection) setActive(activeId);
   }
   function onScroll() { if (!raf) raf = requestAnimationFrame(update); }
