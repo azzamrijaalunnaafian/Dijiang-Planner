@@ -178,10 +178,8 @@ h2{margin:4px 0 0;font-family:var(--font-display);font-size:30px;line-height:1;f
 .search:focus{outline:2px solid var(--text);outline-offset:2px}
 .no-results{margin-top:16px;border:1px solid var(--border);background:var(--surface);padding:24px 16px;color:var(--dim)}
 .roster-grid{margin:20px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.op-btn{display:block;height:100%;width:100%;border:0;padding:8px;text-align:left;background:var(--surface-2);color:var(--text)}
-.op-btn.used{box-shadow:inset 0 4px 0 var(--accent)}
-.op-btn.used:hover{box-shadow:inset 0 4px 0 var(--accent),inset 0 0 0 2px var(--text)}
-.op-btn:not(.used):not(.not-owned):hover{box-shadow:inset 0 0 0 2px var(--text)}
+.op-btn{display:block;height:100%;width:100%;border:0;padding:8px;text-align:left;background:var(--surface-2);color:var(--text);box-shadow:inset 0 4px 0 var(--accent)}
+.op-btn:not(.not-owned):hover{box-shadow:inset 0 4px 0 var(--accent),inset 0 0 0 2px var(--text)}
 .op-btn.not-owned{background:#e7e2dc;box-shadow:inset 0 0 0 2px var(--danger)}
 .op-top{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .op-name{display:block;font-family:var(--font-display);font-size:13px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
